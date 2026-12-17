@@ -1,6 +1,6 @@
 ﻿import { siteMeta } from "../data/home-data.js";
-import { WEB3FORMS_ACCESS_KEY } from "../data/web3forms-config.js";
 import { submitSafariEnquiry } from "./enquiry-submit.js";
+import { initContactDatePickers } from "./contact-date-pickers.js";
 
 function escapeHtml(text) {
   const div = document.createElement("div");
@@ -47,8 +47,7 @@ export function renderContactPage() {
 
     <section class="contact-main home-section">
       <div class="container contact-main__grid">
-        <form class="contact-form section-reveal" id="safari-enquiry-form" novalidate action="https://api.web3forms.com/submit" method="POST">
-          <input type="hidden" name="access_key" value="${escapeHtml(WEB3FORMS_ACCESS_KEY)}" />
+        <form class="contact-form section-reveal" id="safari-enquiry-form" novalidate>
           <input type="checkbox" name="botcheck" class="contact-form__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <header class="contact-form__head">
             <span class="contact-form__eyebrow">Safari enquiry</span>
@@ -64,11 +63,11 @@ export function renderContactPage() {
             <div class="contact-form__row contact-form__row--dates">
               <label class="contact-form__field">
                 <span class="contact-form__label">Arrival date</span>
-                ${fieldControl("fas fa-plane-arrival", '<input type="date" name="arrival" required class="contact-form__input contact-form__input--date" aria-label="Arrival date" />')}
+                ${fieldControl("fas fa-plane-arrival", '<input type="text" name="arrival" required class="contact-form__input contact-form__input--date" placeholder="Select arrival date" autocomplete="off" aria-label="Arrival date" />')}
               </label>
               <label class="contact-form__field">
                 <span class="contact-form__label">Departure date</span>
-                ${fieldControl("fas fa-plane-departure", '<input type="date" name="departure" required class="contact-form__input contact-form__input--date" aria-label="Departure date" />')}
+                ${fieldControl("fas fa-plane-departure", '<input type="text" name="departure" required class="contact-form__input contact-form__input--date" placeholder="Select departure date" autocomplete="off" aria-label="Departure date" />')}
               </label>
             </div>
 
@@ -77,7 +76,7 @@ export function renderContactPage() {
               ${fieldControl(
                 "fas fa-compass",
                 `<select name="safariType" required class="contact-form__input contact-form__input--select">
-                  <option value="" disabled selected>Choose your route focus</option>
+                  <option value="" selected disabled hidden>Choose your route focus</option>
                   ${SAFARI_TYPES.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("")}
                 </select>`
               )}
@@ -88,7 +87,7 @@ export function renderContactPage() {
               ${fieldControl(
                 "fas fa-users",
                 `<select name="groupSize" required class="contact-form__input contact-form__input--select">
-                  <option value="" disabled selected>How many travellers?</option>
+                  <option value="" selected disabled hidden>How many travellers?</option>
                   ${GROUP_SIZES.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("")}
                 </select>`
               )}
@@ -189,27 +188,68 @@ function showFormFeedback(feedbackEl, type, html) {
   feedbackEl.innerHTML = html;
 }
 
-function showFormSuccess(form, feedbackEl) {
-  form.querySelectorAll(".contact-form__section, .contact-form__submit, .contact-form__note").forEach((el) => {
-    el.setAttribute("hidden", "");
+function clearContactDatePickers(form) {
+  form.querySelector('[name="arrival"]')?._flatpickr?.clear();
+  form.querySelector('[name="departure"]')?._flatpickr?.clear();
+}
+
+function bindSuccessOverlay(overlay, form) {
+  if (overlay.dataset.bound) return;
+  overlay.dataset.bound = "1";
+
+  const dialog = overlay.querySelector(".contact-success-dialog");
+  const doneBtn = overlay.querySelector("[data-contact-success-close]");
+
+  const close = () => {
+    overlay.hidden = true;
+    document.documentElement.classList.remove("contact-success-open");
+    form.classList.remove("contact-form--sent");
+    form.reset();
+    clearContactDatePickers(form);
+  };
+
+  doneBtn?.addEventListener("click", close);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
   });
-  form.classList.add("contact-form--success");
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !overlay.hidden) close();
+  });
+  dialog?.addEventListener("click", (event) => event.stopPropagation());
+}
 
-  if (feedbackEl) feedbackEl.tabIndex = -1;
+function ensureSuccessOverlay() {
+  let overlay = document.getElementById("contact-success-overlay");
+  if (overlay) return overlay;
 
-  showFormFeedback(
-    feedbackEl,
-    "success",
-    `
-      <div class="contact-form__success">
-        <span class="contact-form__success-icon" aria-hidden="true"><i class="fas fa-circle-check"></i></span>
-        <p class="contact-form__success-title">Thank you — enquiry received</p>
-        <p class="contact-form__success-text">Your safari request has been sent securely to Matembo Safari &amp; Tours. Our specialists will review your dates and travel preferences and respond <strong>very soon</strong> with a professional, tailored itinerary outline.</p>
-      </div>
-    `
-  );
+  overlay = document.createElement("div");
+  overlay.id = "contact-success-overlay";
+  overlay.className = "contact-success-overlay";
+  overlay.hidden = true;
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "contact-success-title");
+  overlay.innerHTML = `
+    <div class="contact-success-dialog" tabindex="-1">
+      <span class="contact-success-dialog__icon" aria-hidden="true"><i class="fas fa-check"></i></span>
+      <p id="contact-success-title" class="contact-success-dialog__title">Enquiry received</p>
+      <p class="contact-success-dialog__text">We'll be in touch very soon with your tailored safari outline.</p>
+      <button type="button" class="btn btn--primary contact-success-dialog__done" data-contact-success-close>Done</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  return overlay;
+}
 
-  feedbackEl?.focus({ preventScroll: true });
+function showFormSuccess(form) {
+  form.classList.add("contact-form--sent");
+
+  const overlay = ensureSuccessOverlay();
+  overlay.hidden = false;
+  document.documentElement.classList.add("contact-success-open");
+
+  const dialog = overlay.querySelector(".contact-success-dialog");
+  dialog?.focus({ preventScroll: true });
 }
 
 function setSubmitting(submitBtn, isSubmitting) {
@@ -220,6 +260,32 @@ function setSubmitting(submitBtn, isSubmitting) {
   if (label) label.textContent = isSubmitting ? "Sending…" : "Send enquiry";
 }
 
+function validateEnquiryForm(form, feedbackEl) {
+  const invalid = form.querySelector(":invalid");
+  if (invalid) {
+    invalid.focus({ preventScroll: false });
+    showFormFeedback(
+      feedbackEl,
+      "error",
+      `<p class="contact-form__error-text"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> Please fill in all required fields — including both travel dates, safari type, group size, name, and email.</p>`
+    );
+    return false;
+  }
+
+  const arrival = form.querySelector('[name="arrival"]')?.value?.trim();
+  const departure = form.querySelector('[name="departure"]')?.value?.trim();
+  if (arrival && departure && arrival > departure) {
+    showFormFeedback(
+      feedbackEl,
+      "error",
+      `<p class="contact-form__error-text"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> Departure date must be on or after your arrival date.</p>`
+    );
+    return false;
+  }
+
+  return true;
+}
+
 export function initContactForm() {
   const form = document.querySelector("#safari-enquiry-form");
   if (!form) return;
@@ -227,19 +293,12 @@ export function initContactForm() {
   const feedbackEl = document.querySelector("#contact-form-feedback");
   const submitBtn = document.querySelector("#contact-form-submit");
 
-  const today = new Date().toISOString().split("T")[0];
-  const arrival = form.querySelector('[name="arrival"]');
-  const departure = form.querySelector('[name="departure"]');
-  arrival?.setAttribute("min", today);
-  departure?.setAttribute("min", today);
-
-  arrival?.addEventListener("change", () => {
-    if (arrival.value) departure?.setAttribute("min", arrival.value);
-  });
+  initContactDatePickers(form);
+  bindSuccessOverlay(ensureSuccessOverlay(), form);
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!form.reportValidity()) return;
+    if (!validateEnquiryForm(form, feedbackEl)) return;
 
     feedbackEl?.setAttribute("hidden", "");
     feedbackEl?.classList.remove("contact-form__feedback--error");
@@ -260,7 +319,7 @@ export function initContactForm() {
 
     try {
       await submitSafariEnquiry(payload);
-      showFormSuccess(form, feedbackEl);
+      showFormSuccess(form);
     } catch (error) {
       showFormFeedback(
         feedbackEl,

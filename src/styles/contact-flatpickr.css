@@ -1,0 +1,80 @@
+/* Flatpickr – Bootstrap-style calendar for enquiry form */
+
+.contact-form .flatpickr-input[readonly] {
+  cursor: pointer;
+  background: transparent;
+}
+
+.contact-form__control .flatpickr-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.contact-form__control .flatpickr-input.form-control {
+  width: 100%;
+}
+
+.flatpickr-calendar.contact-flatpickr {
+  border: 1px solid rgba(38, 136, 72, 0.22);
+  border-radius: 0.65rem;
+  box-shadow:
+    0 12px 32px rgba(10, 10, 10, 0.12),
+    0 2px 8px rgba(38, 136, 72, 0.08);
+  font-family: var(--font-body);
+  padding: 0.35rem 0.35rem 0.5rem;
+}
+
+.contact-flatpickr .flatpickr-months {
+  padding: 0.25rem 0.35rem 0.15rem;
+}
+
+.contact-flatpickr .flatpickr-months .flatpickr-month {
+  height: 2.25rem;
+}
+
+.contact-flatpickr .flatpickr-current-month {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-brand-dark);
+}
+
+.contact-flatpickr .flatpickr-weekdays {
+  margin-top: 0.15rem;
+}
+
+.contact-flatpickr span.flatpickr-weekday {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.contact-flatpickr .flatpickr-day {
+  border-radius: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.contact-flatpickr .flatpickr-day.today {
+  border-color: rgba(38, 136, 72, 0.35);
+}
+
+.contact-flatpickr .flatpickr-day.selected,
+.contact-flatpickr .flatpickr-day.startRange,
+.contact-flatpickr .flatpickr-day.endRange {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: #fff;
+}
+
+.contact-flatpickr .flatpickr-day:hover {
+  background: rgba(38, 136, 72, 0.12);
+  border-color: transparent;
+}
+
+.contact-flatpickr .flatpickr-day.flatpickr-disabled {
+  color: rgba(94, 94, 94, 0.35);
+}

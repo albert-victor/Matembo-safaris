@@ -22,6 +22,7 @@ function sitemapPlugin() {
 }
 
 import { FONT_AWESOME_HEAD_SNIPPET } from "./src/lib/font-awesome-snippet.js";
+import { FAVICON_HEAD_SNIPPET } from "./src/lib/favicon-snippet.js";
 
 const FONT_AWESOME_SNIPPET = FONT_AWESOME_HEAD_SNIPPET;
 
@@ -31,6 +32,16 @@ function fontAwesomePlugin() {
     transformIndexHtml(html) {
       if (html.includes("font-awesome/6.5.1")) return html;
       return html.replace("<head>", `<head>${FONT_AWESOME_SNIPPET}`);
+    },
+  };
+}
+
+function faviconPlugin() {
+  return {
+    name: "matembo-favicon",
+    transformIndexHtml(html) {
+      if (html.includes('href="/favicon-32.png"')) return html;
+      return html.replace("<head>", `<head>${FAVICON_HEAD_SNIPPET}`);
     },
   };
 }
@@ -93,7 +104,7 @@ export default defineConfig(({ mode }) => {
     port: 5173,
     open: true,
   },
-  plugins: [sitemapPlugin(), fontAwesomePlugin(), enquiryApiDevPlugin(runtimeEnv)],
+  plugins: [sitemapPlugin(), faviconPlugin(), fontAwesomePlugin(), enquiryApiDevPlugin(runtimeEnv)],
   build: {
     rollupOptions: {
       input: {

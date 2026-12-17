@@ -1,5 +1,7 @@
 ﻿import { renderSiteNav } from "./render-site-nav.js";
 import { initSiteNav } from "./site-nav.js";
+import "flatpickr/dist/flatpickr.min.css";
+import "../styles/contact-flatpickr.css";
 import { renderContactPage, initContactForm } from "./render-contact-page.js";
 import { renderSiteFooter } from "./render-home.js";
 import { renderWhatsAppFloat } from "./render-home-sections.js";

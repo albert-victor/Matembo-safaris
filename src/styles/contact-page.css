@@ -196,14 +196,12 @@
 }
 
 .contact-form__input--date {
-  color-scheme: light;
   cursor: pointer;
 }
 
-.contact-form__input--date::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.55;
-  filter: sepia(0.2) hue-rotate(90deg) saturate(0.8);
+.contact-form__field--invalid .contact-form__control {
+  border-color: rgba(180, 40, 40, 0.45);
+  box-shadow: 0 0 0 3px rgba(180, 40, 40, 0.1);
 }
 
 .contact-form__input--select {
@@ -295,52 +293,109 @@
   flex-shrink: 0;
 }
 
-.contact-form--success {
-  padding-bottom: 0.5rem;
+.contact-form--sent {
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease-out);
 }
 
-.contact-form__success {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.65rem;
-  padding: clamp(1.5rem, 4vw, 2.25rem) 0.5rem 0.25rem;
+html.contact-success-open {
+  overflow: hidden;
 }
 
-.contact-form__success-icon {
+.contact-success-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
   display: grid;
   place-items: center;
-  width: 4.25rem;
-  height: 4.25rem;
-  border-radius: 50%;
-  background: linear-gradient(145deg, rgba(37, 211, 102, 0.16), rgba(22, 128, 60, 0.1));
-  color: #16803c;
-  font-size: 2.35rem;
-  line-height: 1;
-  box-shadow: 0 8px 24px rgba(22, 128, 60, 0.18);
+  padding: 1.25rem;
+  background: rgba(12, 12, 11, 0.45);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: contact-success-overlay-in 0.28s var(--ease-out);
 }
 
-.contact-form__success-title {
-  margin: 0.15rem 0 0;
+.contact-success-overlay[hidden] {
+  display: none;
+}
+
+.contact-success-dialog {
+  width: min(100%, 20.5rem);
+  padding: 1.65rem 1.35rem 1.35rem;
+  border-radius: 1rem;
+  text-align: center;
+  background: linear-gradient(180deg, #ffffff 0%, #faf9f6 100%);
+  border: 1px solid rgba(201, 169, 98, 0.28);
+  box-shadow: 0 18px 48px rgba(10, 10, 10, 0.14);
+  animation: contact-success-dialog-in 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contact-success-dialog__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 0 auto 0.85rem;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #16803c;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(232, 249, 239, 0.92) 42%, rgba(198, 235, 210, 0.88) 100%);
+  border: 1.5px solid rgba(38, 136, 72, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.contact-success-dialog__icon::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), transparent 55%);
+  pointer-events: none;
+}
+
+.contact-success-dialog__title {
+  margin: 0 0 0.35rem;
   font-family: var(--font-body);
-  font-size: clamp(1.35rem, 3.5vw, 1.65rem);
+  font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   color: #16803c;
 }
 
-.contact-form__success-text {
-  margin: 0;
-  max-width: 28rem;
-  font-size: 0.95rem;
-  line-height: 1.6;
+.contact-success-dialog__text {
+  margin: 0 0 1.15rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--color-muted);
 }
 
-.contact-form__success-text strong {
-  font-weight: 700;
-  color: #126b32;
+.contact-success-dialog__done {
+  width: 100%;
+  min-height: 2.65rem;
+}
+
+@keyframes contact-success-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes contact-success-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .contact-form__submit.is-loading {

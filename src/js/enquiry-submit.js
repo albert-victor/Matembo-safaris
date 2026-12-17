@@ -13,25 +13,34 @@ function buildEnquiryMessage(payload) {
   ].join("\n");
 }
 
+async function parseWeb3FormsResponse(response) {
+  const text = await response.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      "Could not reach the enquiry service. If you use an ad blocker, allow this site and try again."
+    );
+  }
+}
+
 async function submitViaWeb3Forms(payload) {
+  const formData = new FormData();
+  formData.append("access_key", WEB3FORMS_ACCESS_KEY);
+  formData.append("subject", `Safari enquiry – ${payload.safariType} (${payload.groupSize})`);
+  formData.append("from_name", payload.name);
+  formData.append("name", payload.name);
+  formData.append("email", payload.email);
+  formData.append("phone", payload.phone || "");
+  formData.append("message", buildEnquiryMessage(payload));
+
   const response = await fetch(WEB3FORMS_SUBMIT_URL, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify({
-      access_key: WEB3FORMS_ACCESS_KEY,
-      subject: `Safari enquiry – ${payload.safariType} (${payload.groupSize})`,
-      from_name: payload.name,
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone || "",
-      message: buildEnquiryMessage(payload),
-    }),
+    headers: { Accept: "application/json" },
+    body: formData,
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data = await parseWeb3FormsResponse(response);
   if (!response.ok || !data.success) {
     throw new Error(data.message || "Could not send your enquiry. Please try again.");
   }
