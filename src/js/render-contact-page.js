@@ -1,4 +1,6 @@
 ﻿import { siteMeta } from "../data/home-data.js";
+import { WEB3FORMS_ACCESS_KEY } from "../data/web3forms-config.js";
+import { submitSafariEnquiry } from "./enquiry-submit.js";
 
 function escapeHtml(text) {
   const div = document.createElement("div");
@@ -45,7 +47,9 @@ export function renderContactPage() {
 
     <section class="contact-main home-section">
       <div class="container contact-main__grid">
-        <form class="contact-form section-reveal" id="safari-enquiry-form" novalidate>
+        <form class="contact-form section-reveal" id="safari-enquiry-form" novalidate action="https://api.web3forms.com/submit" method="POST">
+          <input type="hidden" name="access_key" value="${escapeHtml(WEB3FORMS_ACCESS_KEY)}" />
+          <input type="checkbox" name="botcheck" class="contact-form__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <header class="contact-form__head">
             <span class="contact-form__eyebrow">Safari enquiry</span>
             <p class="contact-form__intro">Complete the form below and we will reply with route ideas matched to your dates.</p>
@@ -122,9 +126,11 @@ export function renderContactPage() {
             </label>
           </fieldset>
 
-          <button type="submit" class="btn btn--primary contact-form__submit">
+          <div class="contact-form__feedback" id="contact-form-feedback" role="status" aria-live="polite" hidden></div>
+
+          <button type="submit" class="btn btn--primary contact-form__submit" id="contact-form-submit">
             <i class="fas fa-paper-plane" aria-hidden="true"></i>
-            Send enquiry
+            <span class="contact-form__submit-label">Send enquiry</span>
           </button>
           <p class="contact-form__note">
             <i class="fas fa-clock" aria-hidden="true"></i>
@@ -176,9 +182,50 @@ export function renderContactPage() {
   `;
 }
 
+function showFormFeedback(feedbackEl, type, html) {
+  if (!feedbackEl) return;
+  feedbackEl.hidden = false;
+  feedbackEl.className = `contact-form__feedback contact-form__feedback--${type}`;
+  feedbackEl.innerHTML = html;
+}
+
+function showFormSuccess(form, feedbackEl) {
+  form.querySelectorAll(".contact-form__section, .contact-form__submit, .contact-form__note").forEach((el) => {
+    el.setAttribute("hidden", "");
+  });
+  form.classList.add("contact-form--success");
+
+  if (feedbackEl) feedbackEl.tabIndex = -1;
+
+  showFormFeedback(
+    feedbackEl,
+    "success",
+    `
+      <div class="contact-form__success">
+        <span class="contact-form__success-icon" aria-hidden="true"><i class="fas fa-circle-check"></i></span>
+        <p class="contact-form__success-title">Thank you — enquiry received</p>
+        <p class="contact-form__success-text">Your safari request has been sent securely to Matembo Safari &amp; Tours. Our specialists will review your dates and travel preferences and respond <strong>very soon</strong> with a professional, tailored itinerary outline.</p>
+      </div>
+    `
+  );
+
+  feedbackEl?.focus({ preventScroll: true });
+}
+
+function setSubmitting(submitBtn, isSubmitting) {
+  if (!submitBtn) return;
+  submitBtn.disabled = isSubmitting;
+  submitBtn.classList.toggle("is-loading", isSubmitting);
+  const label = submitBtn.querySelector(".contact-form__submit-label");
+  if (label) label.textContent = isSubmitting ? "Sending…" : "Send enquiry";
+}
+
 export function initContactForm() {
   const form = document.querySelector("#safari-enquiry-form");
   if (!form) return;
+
+  const feedbackEl = document.querySelector("#contact-form-feedback");
+  const submitBtn = document.querySelector("#contact-form-submit");
 
   const today = new Date().toISOString().split("T")[0];
   const arrival = form.querySelector('[name="arrival"]');
@@ -190,23 +237,38 @@ export function initContactForm() {
     if (arrival.value) departure?.setAttribute("min", arrival.value);
   });
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!form.reportValidity()) return;
+
+    feedbackEl?.setAttribute("hidden", "");
+    feedbackEl?.classList.remove("contact-form__feedback--error");
+
     const data = new FormData(form);
-    const arrivalDate = data.get("arrival");
-    const departureDate = data.get("departure");
-    const name = data.get("name");
-    const email = data.get("email");
-    const phone = data.get("phone") || "Not provided";
-    const safariType = data.get("safariType");
-    const groupSize = data.get("groupSize");
-    const message = data.get("message") || "";
+    const payload = {
+      arrival: String(data.get("arrival") || ""),
+      departure: String(data.get("departure") || ""),
+      name: String(data.get("name") || ""),
+      email: String(data.get("email") || ""),
+      phone: String(data.get("phone") || ""),
+      safariType: String(data.get("safariType") || ""),
+      groupSize: String(data.get("groupSize") || ""),
+      message: String(data.get("message") || ""),
+    };
 
-    const subject = encodeURIComponent(`Safari enquiry – ${safariType} (${groupSize})`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\n\nDates: ${arrivalDate} to ${departureDate}\nSafari type: ${safariType}\nGroup: ${groupSize}\n\nMessage:\n${message}`
-    );
+    setSubmitting(submitBtn, true);
 
-    window.location.href = `mailto:${siteMeta.email}?subject=${subject}&body=${body}`;
+    try {
+      await submitSafariEnquiry(payload);
+      showFormSuccess(form, feedbackEl);
+    } catch (error) {
+      showFormFeedback(
+        feedbackEl,
+        "error",
+        `<p class="contact-form__error-text"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> ${escapeHtml(error.message || "Could not send enquiry.")}</p>`
+      );
+    } finally {
+      setSubmitting(submitBtn, false);
+    }
   });
 }
