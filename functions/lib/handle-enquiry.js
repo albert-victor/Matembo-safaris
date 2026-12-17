@@ -1,4 +1,5 @@
 const ENQUIRY_INBOX = "info@matembosafaris.com";
+const WEB3FORMS_FROM_NAME = "Matembo Safari Website";
 
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -77,7 +78,7 @@ async function sendViaWeb3Forms(data, env) {
   const formData = new FormData();
   formData.append("access_key", accessKey);
   formData.append("subject", `Safari enquiry – ${data.safariType} (${data.groupSize})`);
-  formData.append("from_name", data.name);
+  formData.append("from_name", WEB3FORMS_FROM_NAME);
   formData.append("name", data.name);
   formData.append("email", data.email);
   formData.append("phone", data.phone || "");

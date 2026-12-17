@@ -37,7 +37,7 @@ const request = new Request("http://localhost/api/enquiry", {
 
 const env = {
   WEB3FORMS_ACCESS_KEY:
-    process.env.WEB3FORMS_ACCESS_KEY || "82bf8bf8-da04-477f-9e1e-34878f945b60",
+    process.env.WEB3FORMS_ACCESS_KEY || "00a5595a-4409-4559-aa18-f2c2cbe6ae0d",
   RESEND_API_KEY: process.env.RESEND_API_KEY || "",
   ENQUIRY_FROM_EMAIL: process.env.ENQUIRY_FROM_EMAIL || "",
 };

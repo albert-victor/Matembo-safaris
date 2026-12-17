@@ -1,9 +1,16 @@
-import { WEB3FORMS_ACCESS_KEY, WEB3FORMS_SUBMIT_URL } from "../data/web3forms-config.js";
+import {
+  WEB3FORMS_ACCESS_KEY,
+  WEB3FORMS_FROM_NAME,
+  WEB3FORMS_SUBMIT_URL,
+} from "../data/web3forms-config.js";
 
 const ENQUIRY_API = "/api/enquiry";
 
 function buildEnquiryMessage(payload) {
   return [
+    `Guest name: ${payload.name}`,
+    `Guest email: ${payload.email}`,
+    "",
     `Dates: ${payload.arrival} to ${payload.departure}`,
     `Safari type: ${payload.safariType}`,
     `Group size: ${payload.groupSize}`,
@@ -28,7 +35,7 @@ async function submitViaWeb3Forms(payload) {
   const formData = new FormData();
   formData.append("access_key", WEB3FORMS_ACCESS_KEY);
   formData.append("subject", `Safari enquiry – ${payload.safariType} (${payload.groupSize})`);
-  formData.append("from_name", payload.name);
+  formData.append("from_name", WEB3FORMS_FROM_NAME);
   formData.append("name", payload.name);
   formData.append("email", payload.email);
   formData.append("phone", payload.phone || "");
