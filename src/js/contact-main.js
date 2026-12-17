@@ -11,6 +11,7 @@ function init() {
   try {
     renderSiteNav();
     renderContactPage();
+    document.querySelector("#contact-page-root")?.classList.add("contact-page--ready");
     renderSiteFooter();
     renderWhatsAppFloat();
     initContactForm();

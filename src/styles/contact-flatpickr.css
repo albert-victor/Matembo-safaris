@@ -9,6 +9,23 @@
   flex: 1;
   min-width: 0;
   display: flex;
+  align-items: stretch;
+}
+
+.contact-form__control .flatpickr-wrapper .flatpickr-input.form-control,
+.contact-form__control .flatpickr-wrapper input.contact-form__input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+/* Flatpickr keeps the raw input in the DOM but hidden — don't collapse the field row */
+.contact-form__control .flatpickr-wrapper > input.flatpickr-input:not(.form-control) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .contact-form__control .flatpickr-input.form-control {

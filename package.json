@@ -27,6 +27,7 @@
     "inject:favicon": "node scripts/inject-favicon.mjs",
     "generate:favicon": "node scripts/generate-favicon.mjs",
     "test:enquiry": "node scripts/test-enquiry-api.mjs",
+    "smoke": "npm run build && node scripts/smoke-test.mjs",
     "mirror:ttb": "node scripts/mirror-ttb-images.mjs",
     "replace:ttb": "node scripts/replace-ttb-urls.mjs",
     "localize:images": "node scripts/mirror-ttb-images.mjs && node scripts/rebuild-manifest.mjs && node scripts/replace-ttb-urls.mjs",

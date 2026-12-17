@@ -15,4 +15,5 @@ export const navShellItems = [
   { label: "Things to Do", href: "/experiences.html", megaKey: "thingsToDo" },
   { label: "Ruaha", href: "/ruaha-safaris.html", megaKey: "ruaha" },
   { label: "About Us", href: "/about.html", megaKey: "about" },
+  { label: "Contact", href: "/contact.html", plain: true },
 ];

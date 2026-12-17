@@ -1,9 +1,19 @@
 /* Contact / enquiry page – classic editorial form */
 
 .contact-hero {
-  padding: clamp(3rem, 8vw, 5rem) 0 clamp(1.5rem, 4vw, 2.5rem);
+  /* Fixed site header (~3.75rem) + breathing room — match destinations listing */
+  padding: calc(3.75rem + clamp(2rem, 5vw, 3rem)) 0 clamp(1.5rem, 4vw, 2.5rem);
   background: var(--color-cream);
   border-bottom: 1px solid rgba(201, 169, 98, 0.2);
+}
+
+/* Contact is JS-rendered: never leave hero/form hidden at opacity 0 */
+html.js-reveal-ready #contact-page-root .section-reveal,
+html.js-reveal-ready #contact-page-root .section-reveal:not(.is-visible) {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  animation: none;
 }
 
 .contact-hero__inner {

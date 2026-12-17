@@ -74,23 +74,33 @@ async function sendViaWeb3Forms(data, env) {
   const accessKey = env.WEB3FORMS_ACCESS_KEY;
   if (!accessKey) return null;
 
+  const formData = new FormData();
+  formData.append("access_key", accessKey);
+  formData.append("subject", `Safari enquiry – ${data.safariType} (${data.groupSize})`);
+  formData.append("from_name", data.name);
+  formData.append("name", data.name);
+  formData.append("email", data.email);
+  formData.append("phone", data.phone || "");
+  formData.append("message", buildEnquiryText(data));
+
   const response = await fetch("https://api.web3forms.com/submit", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify({
-      access_key: accessKey,
-      subject: `Safari enquiry – ${data.safariType} (${data.groupSize})`,
-      from_name: data.name,
-      email: data.email,
-      phone: data.phone,
-      message: buildEnquiryText(data),
-    }),
+    headers: { Accept: "application/json" },
+    body: formData,
   });
 
-  const result = await response.json().catch(() => ({}));
+  const raw = await response.text();
+  let result = {};
+  try {
+    result = JSON.parse(raw);
+  } catch {
+    if (response.status === 403 || raw.includes("Just a moment")) {
+      throw new Error(
+        "Web3Forms blocked server-side request (Cloudflare challenge). Use browser form submit or configure RESEND_API_KEY for /api/enquiry."
+      );
+    }
+    throw new Error("Web3Forms returned an unexpected response.");
+  }
   if (!response.ok || !result.success) {
     throw new Error(result.message || "Web3Forms rejected the submission.");
   }

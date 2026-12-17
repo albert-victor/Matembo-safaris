@@ -38,7 +38,7 @@ export function renderContactPage() {
 
   root.innerHTML = `
     <section class="contact-hero">
-      <div class="container contact-hero__inner section-reveal">
+      <div class="container contact-hero__inner">
         <span class="home-section__label">Plan Your Safari</span>
         <h1 class="contact-hero__title">Tell us your dates – we'll draw the route</h1>
         <p class="contact-hero__lead">Share when you travel, how many you are, and what you want to see. George and the Matembo team reply with a tailored outline, not a template.</p>
@@ -47,7 +47,7 @@ export function renderContactPage() {
 
     <section class="contact-main home-section">
       <div class="container contact-main__grid">
-        <form class="contact-form section-reveal" id="safari-enquiry-form" novalidate>
+        <form class="contact-form" id="safari-enquiry-form" novalidate>
           <input type="checkbox" name="botcheck" class="contact-form__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <header class="contact-form__head">
             <span class="contact-form__eyebrow">Safari enquiry</span>
@@ -137,7 +137,7 @@ export function renderContactPage() {
           </p>
         </form>
 
-        <aside class="contact-aside section-reveal" data-reveal-delay="1">
+        <aside class="contact-aside">
           <div class="contact-aside__card">
             <h2 class="contact-aside__title">
               <i class="fas fa-headset" aria-hidden="true"></i>
